@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Succo Remates — Plataforma de Subastas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#13171F;
+    --ink-2:#1B2230;
+    --ink-3:#262F40;
+    --paper:#F4EFE4;
+    --cream:#FBF8F0;
+    --card:#FFFFFF;
+    --gold:#B58A35;
+    --gold-2:#C9A24B;
+    --gold-soft:#E6D6A8;
+    --crimson:#B23A2E;
+    --crimson-2:#C9483A;
+    --olive:#6E7A4F;
+    --text:#232A33;
+    --muted:#6A6F78;
+    --muted-2:#8A8F98;
+    --line:#E3DCCD;
+    --line-2:#D6CDB9;
+    --shadow:0 1px 2px rgba(19,23,31,.04), 0 14px 38px -18px rgba(19,23,31,.22);
+    --shadow-lg:0 30px 70px -28px rgba(19,23,31,.45);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Hanken Grotesk',sans-serif;
+    background:var(--paper);
+    color:var(--text);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--gold-soft);color:var(--ink)}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+  .mono{font-family:'Space Mono',monospace}
+  .serif{font-family:'Fraunces',serif}
+
+  /* ---------- TOP BAR ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:100;
+    background:rgba(19,23,31,.96);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(201,162,75,.22);
+    color:var(--cream);
+  }
+  .topbar-inner{
+    max-width:1240px;margin:0 auto;padding:0 28px;
+    height:68px;display:flex;align-items:center;gap:32px;
+  }
+  .brand{display:flex;align-items:center;gap:11px;cursor:pointer}
+  .brand-mark{
+    width:38px;height:38px;border-radius:9px;
+    background:linear-gradient(140deg,var(--gold-2),var(--gold));
+    display:grid;place-items:center;flex-shrink:0;
+    box-shadow:0 6px 18px -6px rgba(181,138,53,.7);
+  }
+  .brand-mark svg{width:21px;height:21px}
+  .brand-name{font-family:'Fraunces',serif;font-weight:600;font-size:20px;letter-spacing:.2px;color:var(--cream)}
+  .brand-name b{color:var(--gold-2);font-weight:600}
+  .brand-tag{font-size:9.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold-soft);opacity:.7;margin-top:-3px}
+  .nav{display:flex;gap:4px;margin-left:auto;align-items:center}
+  .nav a{
+    padding:9px 14px;border-radius:8px;font-size:14px;font-weight:500;
+    color:#C9CDD4;transition:.18s;letter-spacing:.2px;
+  }
+  .nav a:hover{color:var(--cream);background:rgba(255,255,255,.06)}
+  .nav a.active{color:var(--gold-2)}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;justify-content:center;
+    font-weight:600;font-size:14px;border-radius:9px;padding:11px 20px;
+    transition:.18s;letter-spacing:.2px;white-space:nowrap;
+  }
+  .btn-gold{background:linear-gradient(135deg,var(--gold-2),var(--gold));color:#1c1407;box-shadow:0 8px 22px -8px rgba(181,138,53,.7)}
+  .btn-gold:hover{transform:translateY(-1px);box-shadow:0 12px 28px -8px rgba(181,138,53,.85)}
+  .btn-ghost{border:1px solid var(--line-2);color:var(--text);background:var(--card)}
+  .btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+  .btn-ink{background:var(--ink);color:var(--cream)}
+  .btn-ink:hover{background:var(--ink-3)}
+  .btn-block{width:100%}
+  .btn-lg{padding:15px 26px;font-size:15px}
+
+  /* ---------- VIEWS ---------- */
+  .view{display:none;animation:fade .4s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:
+      radial-gradient(900px 500px at 78% -10%, rgba(201,162,75,.16), transparent 60%),
+      radial-gradient(700px 600px at 8% 110%, rgba(178,58,46,.12), transparent 55%),
+      var(--ink);
+    color:var(--cream);position:relative;overflow:hidden;
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
+    background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px);
+    background-size:22px 22px;
+  }
+  .hero-inner{max-width:1240px;margin:0 auto;padding:78px 28px 92px;position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold-2);font-weight:600;margin-bottom:22px}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--crimson-2);box-shadow:0 0 0 0 rgba(201,72,58,.6);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(201,72,58,.55)}70%{box-shadow:0 0 0 11px rgba(201,72,58,0)}100%{box-shadow:0 0 0 0 rgba(201,72,58,0)}}
+  .hero h1{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(38px,5vw,62px);line-height:1.02;letter-spacing:-.5px}
+  .hero h1 em{font-style:italic;color:var(--gold-2)}
+  .hero p.lead{font-size:18px;color:#C8CCD4;margin-top:24px;max-width:480px;line-height:1.6}
+  .hero-cta{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
+  .hero-stats{display:flex;gap:36px;margin-top:46px;padding-top:30px;border-top:1px solid rgba(255,255,255,.1)}
+  .hstat .n{font-family:'Fraunces',serif;font-size:30px;font-weight:600;color:var(--gold-2)}
+  .hstat .l{font-size:12.5px;color:#9aa0aa;letter-spacing:.4px;margin-top:2px}
+
+  /* hero live card */
+  .live-card{
+    background:linear-gradient(180deg,#fff,#fbf8f0);
+    border-radius:18px;padding:8px;box-shadow:var(--shadow-lg);
+    border:1px solid rgba(201,162,75,.3);
+  }
+  .live-card .lc-top{position:relative;border-radius:13px 13px 0 0;overflow:hidden;height:188px}
+  .lc-badge{position:absolute;top:13px;left:13px;z-index:2;display:inline-flex;align-items:center;gap:7px;background:var(--crimson);color:#fff;font-size:11px;font-weight:700;letter-spacing:1.2px;padding:6px 11px;border-radius:7px;text-transform:uppercase}
+  .lc-badge .dot{width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse2 1.4s infinite}
+  @keyframes pulse2{0%,100%{opacity:1}50%{opacity:.35}}
+  .lc-body{padding:18px 18px 20px;color:var(--text)}
+  .lc-cat{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .lc-title{font-family:'Fraunces',serif;font-size:21px;font-weight:600;margin-top:6px;line-height:1.15}
+  .lc-row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:18px}
+  .lc-price .lab{font-size:11px;color:var(--muted);letter-spacing:.5px}
+  .lc-price .val{font-family:'Space Mono',monospace;font-size:26px;font-weight:700;color:var(--ink);letter-spacing:-1px}
+  .lc-timer{text-align:right}
+  .lc-timer .lab{font-size:11px;color:var(--muted);letter-spacing:.5px}
+  .lc-timer .val{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;color:var(--crimson)}
+  .lc-cta{margin-top:18px}
+
+  /* ---------- SECTIONS ---------- */
+  section.block{padding:74px 0}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:34px;flex-wrap:wrap}
+  .sec-kicker{font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:10px}
+  .sec-title{font-family:'Fraunces',serif;font-size:clamp(28px,3.4vw,40px);font-weight:600;line-height:1.05;letter-spacing:-.4px;color:var(--ink)}
+  .sec-sub{color:var(--muted);max-width:520px;margin-top:10px;font-size:15.5px}
+  .link-more{color:var(--gold);font-weight:600;font-size:14.5px;display:inline-flex;align-items:center;gap:7px;transition:.18s}
+  .link-more:hover{gap:11px;color:var(--gold-2)}
+
+  /* ---------- AUCTION GRID ---------- */
+  .auc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .auc-card{
+    background:var(--card);border-radius:var(--radius);overflow:hidden;
+    border:1px solid var(--line);box-shadow:var(--shadow);cursor:pointer;
+    transition:.22s;display:flex;flex-direction:column;
+  }
+  .auc-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:var(--line-2)}
+  .auc-thumb{height:158px;position:relative;display:grid;place-items:center;overflow:hidden}
+  .auc-thumb .glyph{width:64px;height:64px;opacity:.92}
+  .auc-thumb .pattern{position:absolute;inset:0;opacity:.16;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:16px 16px}
+  .chip{position:absolute;z-index:2;font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:5px 9px;border-radius:6px}
+  .chip-type{top:12px;left:12px;background:rgba(19,23,31,.82);color:#fff;backdrop-filter:blur(4px)}
+  .chip-live{top:12px;right:12px;background:var(--crimson);color:#fff;display:inline-flex;align-items:center;gap:6px}
+  .chip-live .dot{width:6px;height:6px;border-radius:50%;background:#fff;animation:pulse2 1.4s infinite}
+  .chip-soon{top:12px;right:12px;background:var(--gold);color:#1c1407}
+  .chip-done{top:12px;right:12px;background:#5c636e;color:#fff}
+  .auc-info{padding:18px 18px 20px;flex:1;display:flex;flex-direction:column}
+  .auc-cat{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .auc-title{font-family:'Fraunces',serif;font-size:18.5px;font-weight:600;margin-top:6px;line-height:1.2;color:var(--ink)}
+  .auc-meta{margin-top:14px;display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--muted)}
+  .auc-meta div{display:flex;align-items:center;gap:8px}
+  .auc-meta svg{width:14px;height:14px;flex-shrink:0;color:var(--gold)}
+  .auc-foot{margin-top:16px;padding-top:15px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+  .auc-lots{font-size:13px;color:var(--text);font-weight:600}
+  .auc-foot .go{color:var(--gold);font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:5px}
+
+  /* ---------- HOW IT WORKS ---------- */
+  .how{background:var(--ink);color:var(--cream)}
+  .how .sec-title{color:var(--cream)}
+  .how .sec-kicker{color:var(--gold-2)}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:38px}
+  .step{background:rgba(255,255,255,.04);border:1px solid rgba(201,162,75,.18);border-radius:var(--radius);padding:26px 22px;position:relative;transition:.2s}
+  .step:hover{background:rgba(255,255,255,.07);border-color:rgba(201,162,75,.4)}
+  .step .num{font-family:'Fraunces',serif;font-size:15px;color:var(--ink);background:var(--gold-2);width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:700;margin-bottom:18px}
+  .step h4{font-family:'Fraunces',serif;font-size:18px;font-weight:600;margin-bottom:9px}
+  .step p{font-size:13.5px;color:#aab0ba;line-height:1.55}
+
+  /* ---------- CATEGORIES ---------- */
+  .cat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+  .cat-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 16px;text-align:center;cursor:pointer;transition:.2s}
+  .cat-card:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:var(--shadow)}
+  .cat-ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;margin:0 auto 13px}
+  .cat-ic svg{width:24px;height:24px;color:#fff}
+  .cat-card .cn{font-weight:600;font-size:14px;color:var(--ink)}
+  .cat-card .cc{font-size:12px;color:var(--muted);margin-top:3px}
+
+  /* ---------- CATALOG VIEW ---------- */
+  .page-head{background:var(--ink-2);color:var(--cream);padding:46px 0 40px}
+  .page-head h1{font-family:'Fraunces',serif;font-size:38px;font-weight:600}
+  .page-head p{color:#abb1bb;margin-top:8px;font-size:15.5px}
+  .crumbs{font-size:13px;color:var(--gold-2);margin-bottom:14px;display:flex;gap:8px;align-items:center}
+  .crumbs a{cursor:pointer}.crumbs a:hover{text-decoration:underline}
+  .crumbs span{color:#7d8390}
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:30px 0 26px}
+  .search{flex:1;min-width:240px;position:relative}
+  .search input{width:100%;padding:12px 14px 12px 42px;border:1px solid var(--line-2);border-radius:10px;font-size:14.5px;background:var(--card);color:var(--text);font-family:inherit}
+  .search input:focus{outline:none;border-color:var(--gold)}
+  .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--muted)}
+  .filters{display:flex;gap:9px;flex-wrap:wrap}
+  .fchip{padding:10px 16px;border:1px solid var(--line-2);border-radius:9px;font-size:13.5px;font-weight:500;background:var(--card);color:var(--muted);transition:.16s}
+  .fchip:hover{border-color:var(--gold);color:var(--text)}
+  .fchip.active{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+  select.fsel{padding:10px 14px;border:1px solid var(--line-2);border-radius:9px;font-size:13.5px;background:var(--card);color:var(--text);font-family:inherit;cursor:pointer}
+  select.fsel:focus{outline:none;border-color:var(--gold)}
+
+  /* ---------- AUCTION DETAIL / LOTS ---------- */
+  .auc-banner{background:var(--ink);color:var(--cream);padding:40px 0 36px;position:relative;overflow:hidden}
+  .auc-banner::after{content:"";position:absolute;inset:0;opacity:.4;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:20px 20px}
+  .auc-banner .wrap{position:relative;z-index:1}
+  .ab-type{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:var(--gold-2);margin-bottom:12px}
+  .auc-banner h1{font-family:'Fraunces',serif;font-size:clamp(26px,3.6vw,40px);font-weight:600;max-width:760px;line-height:1.08}
+  .ab-meta{display:flex;gap:30px;margin-top:22px;flex-wrap:wrap}
+  .ab-meta .m{display:flex;align-items:center;gap:9px;font-size:14px;color:#c4c9d2}
+  .ab-meta svg{width:16px;height:16px;color:var(--gold-2)}
+
+  .lots-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .lot-card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;transition:.2s;display:flex;flex-direction:column}
+  .lot-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--gold)}
+  .lot-thumb{height:140px;position:relative;display:grid;place-items:center}
+  .lot-thumb .glyph{width:50px;height:50px;opacity:.9}
+  .lot-num{position:absolute;top:10px;left:10px;background:rgba(19,23,31,.85);color:#fff;font-size:11px;font-weight:700;padding:4px 8px;border-radius:6px;letter-spacing:.5px}
+  .lot-live{position:absolute;top:10px;right:10px;background:var(--crimson);color:#fff;font-size:9.5px;font-weight:700;letter-spacing:.8px;padding:4px 7px;border-radius:5px;display:inline-flex;align-items:center;gap:5px}
+  .lot-live .dot{width:5px;height:5px;border-radius:50%;background:#fff;animation:pulse2 1.4s infinite}
+  .lot-info{padding:14px 14px 16px;flex:1;display:flex;flex-direction:column}
+  .lot-info h4{font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.25}
+  .lot-loc{font-size:12px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:5px}
+  .lot-loc svg{width:12px;height:12px;color:var(--gold)}
+  .lot-bid{margin-top:auto;padding-top:13px}
+  .lot-bid .lab{font-size:10.5px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase}
+  .lot-bid .val{font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:var(--ink)}
+  .lot-bidcount{font-size:11.5px;color:var(--gold);font-weight:600;margin-top:3px}
+
+  /* ---------- LOT DETAIL ---------- */
+  .lot-layout{display:grid;grid-template-columns:1.25fr .85fr;gap:40px;align-items:start;padding:42px 0 70px}
+  .gallery .main{height:380px;border-radius:14px;position:relative;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line)}
+  .gallery .main .glyph{width:120px;height:120px;opacity:.9}
+  .gallery .main .pattern{position:absolute;inset:0;opacity:.13;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:20px 20px}
+  .gallery .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+  .gallery .thumbs .t{height:78px;border-radius:9px;display:grid;place-items:center;cursor:pointer;border:2px solid transparent;transition:.15s;overflow:hidden}
+  .gallery .thumbs .t.sel{border-color:var(--gold)}
+  .gallery .thumbs .t .glyph{width:30px;height:30px;opacity:.8}
+  .photo-note{font-size:12px;color:var(--muted-2);margin-top:11px;display:flex;align-items:center;gap:7px;font-style:italic}
+
+  .lot-detail-head{margin-bottom:6px}
+  .ldh-cat{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .lot-detail-head h1{font-family:'Fraunces',serif;font-size:30px;font-weight:600;line-height:1.1;margin-top:7px;color:var(--ink)}
+  .ldh-loc{font-size:14px;color:var(--muted);margin-top:11px;display:flex;align-items:center;gap:7px}
+  .ldh-loc svg{width:15px;height:15px;color:var(--gold)}
+
+  /* bid panel */
+  .bid-panel{background:var(--card);border:1px solid var(--line-2);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;margin-top:22px}
+  .bp-status{background:var(--ink);color:var(--cream);padding:14px 22px;display:flex;align-items:center;justify-content:space-between}
+  .bp-live{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#fff}
+  .bp-live .dot{width:8px;height:8px;border-radius:50%;background:var(--crimson-2);animation:pulse2 1.3s infinite}
+  .bp-watchers{font-size:12.5px;color:#aeb4bd;display:flex;align-items:center;gap:6px}
+  .bp-watchers svg{width:14px;height:14px}
+  .bp-body{padding:24px 22px}
+  .bp-timer-box{background:linear-gradient(135deg,#fdf6e3,#faf3df);border:1px solid var(--gold-soft);border-radius:11px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+  .bp-timer-box .lab{font-size:12px;color:var(--gold);font-weight:600;letter-spacing:.4px}
+  .bp-timer-box .clk{font-family:'Space Mono',monospace;font-size:26px;font-weight:700;color:var(--crimson);letter-spacing:-1px}
+  .bp-cur{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:6px}
+  .bp-cur .lab{font-size:12px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+  .bp-cur .price{font-family:'Space Mono',monospace;font-size:40px;font-weight:700;color:var(--ink);letter-spacing:-2px;line-height:1}
+  .bp-leader{font-size:12.5px;margin-bottom:18px}
+  .bp-leader .you{color:var(--olive);font-weight:700}
+  .bp-leader .other{color:var(--muted)}
+  .bp-next{display:flex;align-items:center;justify-content:space-between;background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:11px 15px;margin-bottom:14px}
+  .bp-next .lab{font-size:13px;color:var(--muted)}
+  .bp-next .v{font-family:'Space Mono',monospace;font-weight:700;font-size:16px;color:var(--ink)}
+  .bp-bidrow{display:flex;gap:10px}
+  .bp-bidrow .btn{flex:1}
+  .bp-quick{display:flex;gap:8px;margin-top:11px}
+  .bp-quick button{flex:1;padding:8px;border:1px solid var(--line-2);border-radius:8px;font-size:12.5px;font-weight:600;color:var(--muted);background:var(--card);transition:.15s}
+  .bp-quick button:hover{border-color:var(--gold);color:var(--gold)}
+  .bp-flash{margin-top:13px;font-size:13px;text-align:center;font-weight:600;min-height:18px;transition:.2s}
+  .bp-flash.win{color:var(--olive)}
+  .bp-flash.out{color:var(--crimson)}
+  .bp-foot{border-top:1px solid var(--line);padding:14px 22px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;background:var(--cream)}
+  .bp-foot svg{width:14px;height:14px;color:var(--gold);flex-shrink:0}
+
+  /* bid history */
+  .bid-hist{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .bh-head{padding:13px 20px;border-bottom:1px solid var(--line);font-weight:600;font-size:14px;color:var(--ink);display:flex;align-items:center;justify-content:space-between}
+  .bh-head .ct{font-size:12px;color:var(--muted);font-weight:500}
+  .bh-list{max-height:260px;overflow-y:auto}
+  .bh-item{display:flex;align-items:center;justify-content:space-between;padding:11px 20px;border-bottom:1px solid var(--line);animation:slidein .35s ease}
+  .bh-item:last-child{border-bottom:none}
+  @keyframes slidein{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+  .bh-who{display:flex;align-items:center;gap:11px}
+  .bh-av{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;font-family:'Space Mono',monospace}
+  .bh-name{font-size:13.5px;font-weight:600;color:var(--text)}
+  .bh-name.you{color:var(--olive)}
+  .bh-time{font-size:11.5px;color:var(--muted-2)}
+  .bh-amt{font-family:'Space Mono',monospace;font-weight:700;font-size:15px;color:var(--ink)}
+
+  /* spec / info tabs */
+  .lot-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:36px}
+  .lot-tabs button{padding:13px 20px;font-size:14.5px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;transition:.15s}
+  .lot-tabs button.active{color:var(--ink);border-bottom-color:var(--gold)}
+  .tab-pane{display:none;padding:26px 0 10px}
+  .tab-pane.active{display:block;animation:fade .3s ease}
+  .tab-pane p{color:var(--text);line-height:1.7;font-size:15px;max-width:780px;margin-bottom:14px}
+  .spec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 60px;max-width:760px}
+  .spec-row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+  .spec-row .k{color:var(--muted)}
+  .spec-row .v{color:var(--ink);font-weight:600}
+  .ship-card{display:flex;gap:16px;align-items:flex-start;padding:18px;background:var(--cream);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;max-width:780px}
+  .ship-card .ic{width:42px;height:42px;border-radius:10px;background:var(--ink);display:grid;place-items:center;flex-shrink:0}
+  .ship-card .ic svg{width:20px;height:20px;color:var(--gold-2)}
+  .ship-card h5{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px}
+  .ship-card p{font-size:13.5px;color:var(--muted);margin:0;line-height:1.5}
+  .fee-table{width:100%;max-width:780px;border-collapse:collapse;font-size:14.5px}
+  .fee-table th{text-align:left;padding:12px 14px;background:var(--ink);color:var(--cream);font-weight:600;font-size:13px}
+  .fee-table th:first-child{border-radius:9px 0 0 0}.fee-table th:last-child{border-radius:0 9px 0 0;text-align:right}
+  .fee-table td{padding:12px 14px;border-bottom:1px solid var(--line)}
+  .fee-table td:last-child{text-align:right;font-family:'Space Mono',monospace;font-weight:700}
+  .fee-table tr:nth-child(even){background:var(--cream)}
+
+  /* ---------- REGISTRO ---------- */
+  .reg-layout{display:grid;grid-template-columns:1fr 1fr;gap:0;min-height:560px}
+  .reg-side{background:var(--ink);color:var(--cream);padding:54px 50px;position:relative;overflow:hidden}
+  .reg-side::after{content:"";position:absolute;inset:0;opacity:.4;background-image:radial-gradient(rgba(201,162,75,.12) 1px,transparent 1px);background-size:22px 22px}
+  .reg-side .rs-in{position:relative;z-index:1}
+  .reg-side h2{font-family:'Fraunces',serif;font-size:32px;font-weight:600;line-height:1.1;margin-bottom:18px}
+  .reg-side h2 em{color:var(--gold-2);font-style:italic}
+  .reg-side > .rs-in > p{color:#b8bdc6;font-size:15px;line-height:1.6;margin-bottom:30px}
+  .reg-feat{display:flex;gap:14px;margin-bottom:20px;align-items:flex-start}
+  .reg-feat .ic{width:38px;height:38px;border-radius:10px;background:rgba(201,162,75,.16);display:grid;place-items:center;flex-shrink:0}
+  .reg-feat .ic svg{width:19px;height:19px;color:var(--gold-2)}
+  .reg-feat h5{font-size:15px;font-weight:700;margin-bottom:3px}
+  .reg-feat p{font-size:13px;color:#9aa0aa;line-height:1.5}
+  .reg-form{background:var(--card);padding:54px 50px;display:flex;flex-direction:column;justify-content:center}
+  .reg-form h3{font-family:'Fraunces',serif;font-size:24px;font-weight:600;color:var(--ink);margin-bottom:6px}
+  .reg-form .sub{font-size:14px;color:var(--muted);margin-bottom:26px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--text);margin-bottom:6px;letter-spacing:.2px}
+  .field input,.field select{width:100%;padding:11px 14px;border:1px solid var(--line-2);border-radius:9px;font-size:14.5px;font-family:inherit;background:var(--cream);color:var(--text)}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--gold);background:#fff}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .checkrow{display:flex;align-items:flex-start;gap:10px;margin:6px 0 20px;font-size:13px;color:var(--muted);line-height:1.5}
+  .checkrow input{margin-top:3px;accent-color:var(--gold)}
+  .reg-msg{margin-top:14px;padding:13px 16px;border-radius:9px;background:#eef4e8;border:1px solid #cfe0bf;color:#4d6b2f;font-size:13.5px;font-weight:600;display:none;align-items:center;gap:9px}
+  .reg-msg.show{display:flex;animation:fade .3s ease}
+  .reg-msg svg{width:18px;height:18px;flex-shrink:0}
+
+  /* ---------- PANEL (admin preview) ---------- */
+  .panel-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:32px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:22px}
+  .kpi .kl{font-size:12.5px;color:var(--muted);letter-spacing:.4px;display:flex;align-items:center;gap:8px}
+  .kpi .kl svg{width:15px;height:15px;color:var(--gold)}
+  .kpi .kn{font-family:'Fraunces',serif;font-size:32px;font-weight:600;color:var(--ink);margin-top:10px}
+  .kpi .kd{font-size:12px;color:var(--olive);font-weight:600;margin-top:4px}
+  .panel-table{background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+  .pt-head{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+  .pt-head h4{font-family:'Fraunces',serif;font-size:19px;font-weight:600;color:var(--ink)}
+  table.pt{width:100%;border-collapse:collapse;font-size:14px}
+  table.pt th{text-align:left;padding:13px 22px;background:var(--cream);color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.5px;text-transform:uppercase}
+  table.pt td{padding:14px 22px;border-bottom:1px solid var(--line)}
+  table.pt tr:last-child td{border-bottom:none}
+  .st-pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;letter-spacing:.4px}
+  .st-live{background:#fbe5e2;color:var(--crimson)}
+  .st-soon{background:#fbf1d6;color:var(--gold)}
+  .st-done{background:#e8eaed;color:#5c636e}
+  .panel-note{background:#fdf6e3;border:1px solid var(--gold-soft);border-radius:12px;padding:16px 20px;font-size:13.5px;color:#7a5e1f;display:flex;gap:11px;align-items:flex-start;margin-bottom:30px}
+  .panel-note svg{width:18px;height:18px;color:var(--gold);flex-shrink:0;margin-top:1px}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:var(--ink);color:#aab0ba;padding:56px 0 30px;margin-top:0}
+  .foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;padding-bottom:38px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .foot-brand .brand-name{color:var(--cream);font-size:22px}
+  .foot-brand p{font-size:13.5px;line-height:1.6;margin-top:14px;max-width:280px;color:#8b919b}
+  .foot-col h6{color:var(--cream);font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:14px}
+  .foot-col a{display:block;font-size:13.5px;color:#9aa0aa;margin-bottom:9px;cursor:pointer;transition:.15s}
+  .foot-col a:hover{color:var(--gold-2)}
+  .foot-bottom{padding-top:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:12.5px;color:#777d87}
+  .mapplics-credit{display:inline-flex;align-items:center;gap:9px;padding:8px 15px;border:1px solid rgba(201,162,75,.25);border-radius:30px;background:rgba(201,162,75,.06)}
+  .mapplics-credit .mm{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#1FB6B6,#0B1E3F);display:grid;place-items:center;font-family:'Fraunces',serif;font-weight:700;font-size:13px;color:#fff}
+  .mapplics-credit span{font-size:12.5px;color:#b8bdc6}
+  .mapplics-credit b{color:var(--cream);font-weight:600}
+
+  .mvp-ribbon{position:fixed;bottom:18px;right:18px;z-index:200;background:var(--ink);color:var(--cream);font-size:11.5px;font-weight:600;padding:9px 15px;border-radius:30px;box-shadow:var(--shadow-lg);border:1px solid rgba(201,162,75,.3);display:flex;align-items:center;gap:8px}
+  .mvp-ribbon .d{width:7px;height:7px;border-radius:50%;background:var(--gold-2)}
+
+  /* responsive */
+  @media(max-width:1000px){
+    .hero-inner{grid-template-columns:1fr;gap:44px}
+    .auc-grid,.steps,.lots-grid{grid-template-columns:repeat(2,1fr)}
+    .cat-grid{grid-template-columns:repeat(3,1fr)}
+    .lot-layout,.reg-layout,.panel-grid{grid-template-columns:1fr}
+    .panel-grid{grid-template-columns:repeat(2,1fr)}
+    .foot-grid{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:680px){
+    .nav{display:none}
+    .hero-stats{gap:22px}
+    .auc-grid,.lots-grid,.steps,.cat-grid,.spec-grid{grid-template-columns:1fr}
+    .wrap,.hero-inner{padding-left:18px;padding-right:18px}
+    .reg-side,.reg-form{padding:36px 26px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ TOP BAR ============ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand" onclick="go('home')">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6" stroke="#1c1407" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="11" r="1.6" fill="#1c1407"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Succo <b>Remates</b></div>
+        <div class="brand-tag">Subastas · desde 1998</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <a data-nav="home" onclick="go('home')">Inicio</a>
+      <a data-nav="catalog" onclick="go('catalog')">Subastas</a>
+      <a data-nav="home" onclick="go('home');setTimeout(()=>scrollToId('comofunciona'),60)">Cómo funciona</a>
+      <a data-nav="panel" onclick="go('panel')">Gestión</a>
+      <a class="btn btn-ghost" style="color:#C9CDD4;border-color:rgba(255,255,255,.18);background:transparent" onclick="go('registro')">Ingresar</a>
+      <a class="btn btn-gold" onclick="go('registro')">Registrarme</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ HOME ============ -->
+<div class="view active" id="view-home">
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <span class="eyebrow"><span class="dot"></span> Subasta en vivo ahora</span>
+        <h1>Donde el <em>martillo</em> se baja online y presencial.</h1>
+        <p class="lead">Subastá rodados, maquinaria, inmuebles y más. Proceso 100% automatizado: los lotes se publican solos, las pujas entran en tiempo real y vos seguís todo desde donde estés.</p>
+        <div class="hero-cta">
+          <button class="btn btn-gold btn-lg" onclick="openLot('a1','l1')">Entrar a la subasta en vivo →</button>
+          <button class="btn btn-ghost btn-lg" style="background:rgba(255,255,255,.06);color:#C9CDD4;border-color:rgba(255,255,255,.18)" onclick="go('catalog')">Ver catálogo completo</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hstat"><div class="n">+2.400</div><div class="l">Lotes rematados</div></div>
+          <div class="hstat"><div class="n">98%</div><div class="l">Pagos cumplidos</div></div>
+          <div class="hstat"><div class="n">6</div><div class="l">Subastas activas</div></div>
+        </div>
+      </div>
+      <div class="live-card" onclick="openLot('a1','l1')" style="cursor:pointer">
+        <div class="lc-top" id="heroThumb"></div>
+        <div class="lc-body">
+          <div class="lc-cat">Rodados · Lote 01</div>
+          <div class="lc-title">Toyota Hilux SRX 4×4 2019</div>
+          <div class="lc-row">
+            <div class="lc-price"><div class="lab">Puja actual</div><div class="val" id="heroPrice">$18.450.000</div></div>
+            <div class="lc-timer"><div class="lab">Cierra en</div><div class="val" id="heroTimer">07:42</div></div>
+          </div>
+          <button class="btn btn-ink btn-block lc-cta" style="margin-top:18px">Pujar ahora</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- subastas activas -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Agenda de remates</div>
+          <h2 class="sec-title">Subastas en curso y próximas</h2>
+          <p class="sec-sub">Presenciales, online o mixtas. Todas con catálogo digital, fotos y ficha técnica completa de cada lote.</p>
+        </div>
+        <a class="link-more" onclick="go('catalog')">Ver todas →</a>
+      </div>
+      <div class="auc-grid" id="homeAuctions"></div>
+    </div>
+  </section>
+
+  <!-- como funciona -->
+  <section class="block how" id="comofunciona">
+    <div class="wrap">
+      <div class="sec-head" style="margin-bottom:8px">
+        <div>
+          <div class="sec-kicker">Simple y transparente</div>
+          <h2 class="sec-title">Cómo funciona</h2>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="num">1</div>
+          <h4>Registrate y validá</h4>
+          <p>Creás tu cuenta con DNI o CUIT. Validamos tu identidad y dejás una garantía única que habilita tu paleta digital para pujar.</p>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <h4>Explorá el catálogo</h4>
+          <p>Cada lote con fotos, estado, ubicación, costos de envío y comisiones. Sin sorpresas: ves todo antes de ofertar.</p>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <h4>Pujá en vivo o automático</h4>
+          <p>Ofertá en tiempo real durante el remate o dejá tu puja máxima y el sistema puja por vos. Sin intervención manual del rematador.</p>
+        </div>
+        <div class="step">
+          <div class="num">4</div>
+          <h4>Pagá y retirá</h4>
+          <p>Si ganás, pagás online (Mercado Pago / transferencia) y coordinás retiro o envío. La garantía cubre inasistencias.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- categorias -->
+  <section class="block">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Explorá por rubro</div>
+          <h2 class="sec-title">Categorías</h2>
+        </div>
+      </div>
+      <div class="cat-grid" id="homeCats"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ CATALOGO ============ -->
+<div class="view" id="view-catalog">
+  <div class="page-head">
+    <div class="wrap">
+      <div class="crumbs"><a onclick="go('home')">Inicio</a><span>›</span> Subastas</div>
+      <h1>Catálogo de subastas</h1>
+      <p>Encontrá tu próxima oportunidad entre remates presenciales y online.</p>
+    </div>
+  </div>
+  <div class="wrap" style="padding-top:6px;padding-bottom:70px">
+    <div class="toolbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" id="catSearch" placeholder="Buscar por título, rubro o ubicación…" oninput="renderCatalog()">
+      </div>
+      <select class="fsel" id="catCategory" onchange="renderCatalog()">
+        <option value="">Todos los rubros</option>
+      </select>
+      <select class="fsel" id="catStatus" onchange="renderCatalog()">
+        <option value="">Cualquier estado</option>
+        <option value="live">En vivo</option>
+        <option value="upcoming">Próximas</option>
+        <option value="done">Finalizadas</option>
+      </select>
+    </div>
+    <div class="filters" style="margin-bottom:28px">
+      <button class="fchip active" data-type="" onclick="setTypeFilter(this,'')">Todas</button>
+      <button class="fchip" data-type="online" onclick="setTypeFilter(this,'online')">Online</button>
+      <button class="fchip" data-type="presencial" onclick="setTypeFilter(this,'presencial')">Presenciales</button>
+      <button class="fchip" data-type="mixta" onclick="setTypeFilter(this,'mixta')">Mixtas</button>
+    </div>
+    <div class="auc-grid" id="catalogGrid"></div>
+    <div id="catalogEmpty" style="display:none;text-align:center;padding:60px 0;color:var(--muted)">No hay subastas que coincidan con tu búsqueda.</div>
+  </div>
+</div>
+
+<!-- ============ DETALLE SUBASTA ============ -->
+<div class="view" id="view-auction">
+  <div class="auc-banner">
+    <div class="wrap">
+      <div class="crumbs" style="margin-bottom:18px"><a onclick="go('home')">Inicio</a><span>›</span><a onclick="go('catalog')">Subastas</a><span>›</span> <span id="abCrumb"></span></div>
+      <div class="ab-type" id="abType"></div>
+      <h1 id="abTitle"></h1>
+      <div class="ab-meta" id="abMeta"></div>
+    </div>
+  </div>
+  <div class="wrap" style="padding:38px 28px 70px">
+    <div class="sec-head" style="margin-bottom:24px">
+      <div><h2 class="sec-title" style="font-size:24px">Lotes en remate</h2></div>
+      <div id="abLotCount" style="color:var(--muted);font-size:14px"></div>
+    </div>
+    <div class="lots-grid" id="auctionLots"></div>
+  </div>
+</div>
+
+<!-- ============ DETALLE LOTE ============ -->
+<div class="view" id="view-lot">
+  <div class="wrap">
+    <div class="crumbs" style="padding-top:26px"><a onclick="go('home')">Inicio</a><span>›</span><a onclick="go('catalog')">Subastas</a><span>›</span><a id="lotCrumbAuc" onclick="openAuction(currentAuctionId)"></a><span>›</span> <span id="lotCrumb"></span></div>
+    <div class="lot-layout">
+      <!-- galeria -->
+      <div>
+        <div class="gallery">
+          <div class="main" id="lotMain"></div>
+          <div class="thumbs" id="lotThumbs"></div>
+          <div class="photo-note">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="11" r="2" stroke="currentColor" stroke-width="1.6"/><path d="m21 17-5-4-3 2-2-1-8 4" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            En producción cada lote incluye galería de fotos y video subido por el rematador.
+          </div>
+        </div>
+
+        <!-- tabs -->
+        <div class="lot-tabs">
+          <button class="active" onclick="switchTab(this,'tab-desc')">Descripción</button>
+          <button onclick="switchTab(this,'tab-spec')">Ficha técnica</button>
+          <button onclick="switchTab(this,'tab-ship')">Envío y retiro</button>
+          <button onclick="switchTab(this,'tab-fee')">Comisiones</button>
+        </div>
+        <div class="tab-pane active" id="tab-desc" data-pane></div>
+        <div class="tab-pane" id="tab-spec" data-pane><div class="spec-grid" id="specGrid"></div></div>
+        <div class="tab-pane" id="tab-ship" data-pane>
+          <div class="ship-card">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" stroke="var(--gold-2)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="18" r="1.8" stroke="var(--gold-2)" stroke-width="1.6"/><circle cx="17.5" cy="18" r="1.8" stroke="var(--gold-2)" stroke-width="1.6"/></svg></div>
+            <div><h5>Envío a todo el país</h5><p id="shipText"></p></div>
+          </div>
+          <div class="ship-card">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" stroke="var(--gold-2)" stroke-width="1.6"/><circle cx="12" cy="10" r="2.4" stroke="var(--gold-2)" stroke-width="1.6"/></svg></div>
+            <div><h5>Retiro en predio</h5><p id="pickupText"></p></div>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-fee" data-pane>
+          <table class="fee-table">
+            <thead><tr><th>Concepto</th><th>Importe</th></tr></thead>
+            <tbody id="feeBody"></tbody>
+          </table>
+          <p style="font-size:12.5px;color:var(--muted);margin-top:14px;max-width:780px">Los importes finales se calculan automáticamente sobre el valor de adjudicación y se reflejan en tu cuenta al momento de ganar el lote.</p>
+        </div>
+      </div>
+
+      <!-- panel puja -->
+      <div>
+        <div class="lot-detail-head">
+          <div class="ldh-cat" id="lotCat"></div>
+          <h1 id="lotTitle"></h1>
+          <div class="ldh-loc"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.6"/></svg><span id="lotLoc"></span></div>
+        </div>
+
+        <div class="bid-panel">
+          <div class="bp-status">
+            <span class="bp-live"><span class="dot"></span> Remate en vivo</span>
+            <span class="bp-watchers"><svg viewBox="0 0 24 24" fill="none"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg> <span id="watchers">63</span> mirando</span>
+          </div>
+          <div class="bp-body">
+            <div class="bp-timer-box">
+              <span class="lab">⏱ Cierra en</span>
+              <span class="clk" id="lotTimer">08:00</span>
+            </div>
+            <div class="bp-cur">
+              <span class="lab">Puja actual</span>
+            </div>
+            <div class="price mono" id="lotPrice" style="font-family:'Space Mono',monospace;font-size:40px;font-weight:700;color:var(--ink);letter-spacing:-2px;line-height:1;margin-bottom:6px"></div>
+            <div class="bp-leader" id="lotLeader"></div>
+            <div class="bp-next">
+              <span class="lab">Próxima puja mínima</span>
+              <span class="v" id="lotNext"></span>
+            </div>
+            <div class="bp-bidrow">
+              <button class="btn btn-gold" id="bidBtn" onclick="placeBid()">Pujar <span id="bidBtnAmt"></span></button>
+            </div>
+            <div class="bp-quick">
+              <button onclick="placeBid(2)">+2 tramos</button>
+              <button onclick="placeBid(5)">+5 tramos</button>
+              <button onclick="setAutoBid()">Puja automática</button>
+            </div>
+            <div class="bp-flash" id="bidFlash"></div>
+          </div>
+          <div class="bp-foot">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2 4 6v6c0 5 3.5 7.5 8 10 4.5-2.5 8-5 8-10V6l-8-4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Anti-sniping activo: si entra una puja en los últimos 30 s, el cierre se extiende automáticamente.
+          </div>
+        </div>
+
+        <!-- historial -->
+        <div class="bid-hist">
+          <div class="bh-head">Historial de pujas <span class="ct" id="bidCount">0 ofertas</span></div>
+          <div class="bh-list" id="bidHistory"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ REGISTRO ============ -->
+<div class="view" id="view-registro">
+  <div class="wrap" style="padding:46px 28px 70px">
+    <div class="crumbs" style="margin-bottom:22px"><a onclick="go('home')">Inicio</a><span>›</span> Registro</div>
+    <div style="border-radius:18px;overflow:hidden;box-shadow:var(--shadow-lg);border:1px solid var(--line)">
+      <div class="reg-layout">
+        <div class="reg-side">
+          <div class="rs-in">
+            <h2>Una paleta digital, <em>cero sorpresas</em>.</h2>
+            <p>Registrarte habilita tu identidad verificada para pujar en cualquier remate. La garantía única protege a compradores y vendedores frente a inasistencias y falta de pago.</p>
+            <div class="reg-feat">
+              <div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2 4 6v6c0 5 3.5 7.5 8 10 4.5-2.5 8-5 8-10V6l-8-4Z" stroke="var(--gold-2)" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+              <div><h5>Identidad validada</h5><p>Verificamos DNI/CUIT una sola vez. Después pujás en segundos.</p></div>
+            </div>
+            <div class="reg-feat">
+              <div class="ic"><svg viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="20" height="13" rx="2" stroke="var(--gold-2)" stroke-width="1.6"/><path d="M2 10h20" stroke="var(--gold-2)" stroke-width="1.6"/></svg></div>
+              <div><h5>Garantía reembolsable</h5><p>Dejás una seña que se devuelve si no ganás. Si ganás y no pagás, cubre al vendedor.</p></div>
+            </div>
+            <div class="reg-feat">
+              <div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Z" stroke="var(--gold-2)" stroke-width="1.6"/><path d="M12 7v5l3 2" stroke="var(--gold-2)" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+              <div><h5>Historial de cumplimiento</h5><p>Tu reputación de pagos te da prioridad y mejores límites en cada subasta.</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="reg-form">
+          <h3>Creá tu cuenta</h3>
+          <p class="sub">Demostración — los datos no se envían a ningún servidor.</p>
+          <div class="field-row">
+            <div class="field"><label>Nombre</label><input type="text" placeholder="Lucas"></div>
+            <div class="field"><label>Apellido</label><input type="text" placeholder="Pérez"></div>
+          </div>
+          <div class="field"><label>Email</label><input type="email" placeholder="lucas@ejemplo.com.ar"></div>
+          <div class="field-row">
+            <div class="field">
+              <label>Tipo de documento</label>
+              <select><option>DNI</option><option>CUIT / CUIL</option><option>Pasaporte</option></select>
+            </div>
+            <div class="field"><label>Número</label><input type="text" placeholder="Solo demo — no ingresar datos reales"></div>
+          </div>
+          <div class="field"><label>Teléfono / WhatsApp</label><input type="tel" placeholder="+54 9 341 …"></div>
+          <div class="checkrow">
+            <input type="checkbox" id="terms">
+            <label for="terms" style="font-weight:400;margin:0">Acepto los términos del remate y autorizo la retención de garantía reembolsable para habilitar mi paleta de pujas.</label>
+          </div>
+          <button class="btn btn-gold btn-block btn-lg" onclick="fakeRegister()">Crear cuenta y validar identidad</button>
+          <div class="reg-msg" id="regMsg">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="m8 12 2.5 2.5L16 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            ¡Listo! En producción esto dispara la verificación de identidad y la retención de garantía.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PANEL GESTIÓN ============ -->
+<div class="view" id="view-panel">
+  <div class="page-head">
+    <div class="wrap">
+      <div class="crumbs"><a onclick="go('home')">Inicio</a><span>›</span> Gestión</div>
+      <h1>Panel del rematador</h1>
+      <p>Vista previa de la consola interna para crear, publicar y monitorear subastas.</p>
+    </div>
+  </div>
+  <div class="wrap" style="padding:34px 28px 70px">
+    <div class="panel-note">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v5M12 16h0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <div>Vista de muestra del backoffice. Acá el equipo carga lotes, programa la apertura/cierre automático y sigue las pujas en tiempo real. La publicación de lotes y el avance del remate ocurren sin intervención manual.</div>
+    </div>
+    <div class="panel-grid">
+      <div class="kpi"><div class="kl"><svg viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18" stroke="currentColor" stroke-width="1.8"/><path d="m7 14 3-3 3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Subastas activas</div><div class="kn">6</div><div class="kd">+2 esta semana</div></div>
+      <div class="kpi"><div class="kl"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3 9h18" stroke="currentColor" stroke-width="1.8"/></svg>Lotes publicados</div><div class="kn">128</div><div class="kd">94% con fotos</div></div>
+      <div class="kpi"><div class="kl"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6" stroke="currentColor" stroke-width="1.8"/></svg>Postores activos</div><div class="kn">1.842</div><div class="kd">98% al día con pagos</div></div>
+      <div class="kpi"><div class="kl"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2v20M5 6h11a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Recaudación mes</div><div class="kn">$214M</div><div class="kd">+18% vs. anterior</div></div>
+    </div>
+    <div class="panel-table">
+      <div class="pt-head"><h4>Subastas programadas</h4><button class="btn btn-gold" style="padding:9px 16px;font-size:13px" onclick="alert('Demo: acá se abriría el asistente para crear una subasta nueva.')">+ Nueva subasta</button></div>
+      <table class="pt">
+        <thead><tr><th>Subasta</th><th>Tipo</th><th>Lotes</th><th>Apertura</th><th>Estado</th><th>Pujas</th></tr></thead>
+        <tbody id="panelRows"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="brand" style="cursor:default">
+          <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6" stroke="#1c1407" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+          <div class="brand-name">Succo <b>Remates</b></div>
+        </div>
+        <p>Casa de remates con operación física y digital. Rodados, maquinaria, inmuebles, rural y bienes en general. Rosario, Santa Fe.</p>
+      </div>
+      <div class="foot-col">
+        <h6>Subastas</h6>
+        <a onclick="go('catalog')">Catálogo completo</a>
+        <a onclick="openLot('a1','l1')">Remate en vivo</a>
+        <a onclick="go('home');setTimeout(()=>scrollToId('comofunciona'),60)">Cómo funciona</a>
+        <a onclick="go('catalog')">Próximas subastas</a>
+      </div>
+      <div class="foot-col">
+        <h6>Tu cuenta</h6>
+        <a onclick="go('registro')">Registrarme</a>
+        <a onclick="go('registro')">Ingresar</a>
+        <a onclick="go('panel')">Soy rematador</a>
+        <a onclick="go('registro')">Garantía y pagos</a>
+      </div>
+      <div class="foot-col">
+        <h6>Contacto</h6>
+        <a>Rosario, Santa Fe</a>
+        <a>info@succoremates.com.ar</a>
+        <a>+54 9 341 555-0100</a>
+        <a>Lun a Vie · 9 a 18 h</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Succo Remates · MVP de demostración</span>
+      <div class="mapplics-credit">
+        <span class="mm">m.</span>
+        <span>Desarrollado por <b>Mapplics</b></span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="mvp-ribbon"><span class="d"></span> MVP demo · Fase 1–2</div>
+
+<script>
+/* ============ CATEGORÍAS ============ */
+const CATS = {
+  rodados:    {name:'Rodados',            grad:['#3a4252','#222a38'], color:'#475063', count:42, ic:'<path d="M3 13l2-5a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 8l2 5v5h-3v-2H6v2H3v-5Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="16" r="1.4" fill="#fff"/><circle cx="17" cy="16" r="1.4" fill="#fff"/>'},
+  maquinaria: {name:'Maquinaria',         grad:['#6E7A4F','#454d2f'], color:'#5e6a40', count:28, ic:'<path d="M5 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM18 19a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" stroke="#fff" stroke-width="1.6"/><path d="M7 16h7l-1-7H9l-2 4M14 9V6h3l2 6" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>'},
+  inmuebles:  {name:'Inmuebles',          grad:['#37505a','#22343b'], color:'#365963', count:16, ic:'<path d="M4 21V9l8-5 8 5v12M9 21v-6h6v6" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>'},
+  hogar:      {name:'Hogar y Tecnología', grad:['#4a4566','#2e2a44'], color:'#4a4566', count:64, ic:'<rect x="3" y="5" width="18" height="11" rx="2" stroke="#fff" stroke-width="1.6"/><path d="M9 20h6M12 16v4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>'},
+  rural:      {name:'Rural / Hacienda',   grad:['#8a6d2f','#5c4818'], color:'#8a6d2f', count:31, ic:'<path d="M5 8c0 4 3 7 7 7s7-3 7-7M5 8V5l2 2M19 8V5l-2 2M9 15v4M15 15v4M7 19h2M14 19h2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'},
+  judiciales: {name:'Judiciales',         grad:['#2c3650','#1a2236'], color:'#2c3650', count:9,  ic:'<path d="M12 3v18M7 21h10M5 8l3-3 3 3-3 3-3-3ZM13 8l3-3 3 3-3 3-3-3ZM8 5h8" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>'}
+};
+function catGrad(c){const x=CATS[c];return `linear-gradient(140deg,${x.grad[0]},${x.grad[1]})`}
+function catGlyph(c){return `<svg class="glyph" viewBox="0 0 24 24" fill="none">${CATS[c].ic}</svg>`}
+
+/* ============ DATA: SUBASTAS ============ */
+const AUCTIONS = {
+  a1:{id:'a1',title:'Gran Remate de Rodados y Utilitarios',cat:'rodados',type:'online',status:'live',
+      dateLabel:'Hoy · 19:00 h',location:'Online — transmisión en vivo',house:'Succo Remates',lotsCount:24},
+  a2:{id:'a2',title:'Maquinaria Agrícola — Campaña 2026',cat:'maquinaria',type:'mixta',status:'upcoming',
+      dateLabel:'5 feb · 11:00 h',location:'Predio Ruta 9 km 178, Santa Fe + Online',house:'Succo Remates',lotsCount:18},
+  a3:{id:'a3',title:'Subasta Judicial — Inmueble Rosario Centro',cat:'judiciales',type:'online',status:'upcoming',
+      dateLabel:'12 feb · 10:00 h',location:'Online — Edicto Juzgado Civil N°4',house:'Succo Remates',lotsCount:1},
+  a4:{id:'a4',title:'Remate de Hacienda — Invernada y Cría',cat:'rural',type:'presencial',status:'upcoming',
+      dateLabel:'20 feb · 09:30 h',location:'Sociedad Rural, Casilda',house:'Succo Remates',lotsCount:46},
+  a5:{id:'a5',title:'Liquidación Hogar, Audio y Tecnología',cat:'hogar',type:'online',status:'live',
+      dateLabel:'Hoy · 18:30 h',location:'Online — transmisión en vivo',house:'Succo Remates',lotsCount:52},
+  a6:{id:'a6',title:'Remate de Inmuebles y Lotes',cat:'inmuebles',type:'mixta',status:'done',
+      dateLabel:'Finalizada · 9 ene',location:'Salón Bv. Oroño 1200, Rosario',house:'Succo Remates',lotsCount:12}
+};
+
+/* ============ DATA: LOTES ============ */
+const LOTS = {
+  a1:[
+    {id:'l1',num:'01',cat:'rodados',title:'Toyota Hilux SRX 4×4 2019',loc:'Rosario, Santa Fe',
+      base:18000000,inc:50000,live:true,
+      desc:'Pick-up Toyota Hilux SRX 4×4 2.8 TDI automática, año 2019, 96.000 km. Único dueño, service oficial al día. Cubiertas en buen estado, interior cuero, pantalla multimedia. Documentación lista para transferencia inmediata.',
+      spec:[['Marca','Toyota'],['Modelo','Hilux SRX 4×4'],['Año','2019'],['Kilometraje','96.000 km'],['Combustible','Diésel'],['Transmisión','Automática'],['Patente','Al día'],['Estado','Muy bueno']]},
+    {id:'l2',num:'02',cat:'rodados',title:'Volkswagen Gol Trend 2016',loc:'Funes, Santa Fe',base:6800000,inc:25000,live:false,
+      desc:'VW Gol Trend 1.6 5 puertas, año 2016, 121.000 km. Motor y caja en excelente estado, ideal primer auto.',
+      spec:[['Marca','Volkswagen'],['Modelo','Gol Trend'],['Año','2016'],['Kilometraje','121.000 km'],['Combustible','Nafta'],['Transmisión','Manual'],['Estado','Bueno']]},
+    {id:'l3',num:'03',cat:'rodados',title:'Ford Ranger XLT 2020',loc:'Rosario, Santa Fe',base:21500000,inc:50000,live:false,
+      desc:'Ford Ranger XLT 3.2 4×4 automática 2020, 78.000 km. Equipamiento completo.',
+      spec:[['Marca','Ford'],['Modelo','Ranger XLT'],['Año','2020'],['Kilometraje','78.000 km'],['Combustible','Diésel'],['Transmisión','Automática'],['Estado','Excelente']]},
+    {id:'l4',num:'04',cat:'rodados',title:'Fiat Toro Volcano 2021',loc:'Rosario, Santa Fe',base:19200000,inc:50000,live:false,
+      desc:'Fiat Toro Volcano 2.0 4×4 AT9, 2021, 54.000 km. Caja de carga con cobertor.',
+      spec:[['Marca','Fiat'],['Modelo','Toro Volcano'],['Año','2021'],['Kilometraje','54.000 km'],['Combustible','Diésel'],['Transmisión','Automática'],['Estado','Excelente']]}
+  ],
+  a2:[
+    {id:'l1',num:'01',cat:'maquinaria',title:'Tractor John Deere 6110J',loc:'Predio Ruta 9, Santa Fe',base:32000000,inc:100000,live:false,
+      desc:'Tractor John Deere 6110J, 110 HP, 4.200 horas de uso. Cabina con aire, doble tracción. Mantenimiento al día.',
+      spec:[['Marca','John Deere'],['Modelo','6110J'],['Potencia','110 HP'],['Horas','4.200 h'],['Tracción','Doble (4×4)'],['Estado','Muy bueno']]},
+    {id:'l2',num:'02',cat:'maquinaria',title:'Cosechadora Don Roque RV-170',loc:'Predio Ruta 9, Santa Fe',base:45000000,inc:200000,live:false,
+      desc:'Cosechadora Don Roque RV-170 con plataforma 23 pies. Lista para campaña.',
+      spec:[['Marca','Don Roque'],['Modelo','RV-170'],['Plataforma','23 pies'],['Estado','Bueno']]},
+    {id:'l3',num:'03',cat:'maquinaria',title:'Pulverizadora Metalfor 3200',loc:'Predio Ruta 9, Santa Fe',base:28000000,inc:100000,live:false,
+      desc:'Pulverizadora autopropulsada Metalfor 3200, botalón 24 m, GPS.',
+      spec:[['Marca','Metalfor'],['Modelo','3200'],['Botalón','24 m'],['Estado','Muy bueno']]}
+  ],
+  a3:[
+    {id:'l1',num:'01',cat:'judiciales',title:'Departamento 2 amb. — Rosario Centro',loc:'Córdoba 800, Rosario',base:45000000,inc:500000,live:false,
+      desc:'Departamento de 2 ambientes, 48 m², 4° piso con balcón. Edicto Juzgado Civil y Comercial N°4. Subasta judicial — base imponible según tasación oficial. Ocupación: a desocupar.',
+      spec:[['Tipo','Departamento'],['Superficie','48 m²'],['Ambientes','2'],['Piso','4°'],['Expediente','Civil N°4'],['Estado','A refaccionar']]}
+  ],
+  a4:[
+    {id:'l1',num:'01',cat:'rural',title:'Lote 40 Terneros de Invernada',loc:'Casilda, Santa Fe',base:9600000,inc:50000,live:false,
+      desc:'Lote de 40 terneros de invernada, raza Aberdeen Angus, peso promedio 180 kg. Sanidad completa.',
+      spec:[['Categoría','Terneros'],['Cantidad','40 cabezas'],['Raza','Aberdeen Angus'],['Peso prom.','180 kg'],['Sanidad','Completa']]},
+    {id:'l2',num:'02',cat:'rural',title:'Lote 25 Vaquillonas Preñadas',loc:'Casilda, Santa Fe',base:14000000,inc:100000,live:false,
+      desc:'25 vaquillonas preñadas, servicio garantizado. Excelente estado corporal.',
+      spec:[['Categoría','Vaquillonas'],['Cantidad','25 cabezas'],['Estado','Preñadas'],['Sanidad','Completa']]}
+  ],
+  a5:[
+    {id:'l1',num:'01',cat:'hogar',title:'Smart TV LED 55" 4K — Nueva en caja',loc:'Rosario, Santa Fe',base:480000,inc:5000,live:true,
+      desc:'Smart TV LED 55 pulgadas 4K UHD, nueva sin uso, en caja sellada. Garantía oficial.',
+      spec:[['Tipo','Smart TV'],['Pantalla','55" 4K UHD'],['Estado','Nueva en caja'],['Garantía','Oficial 12 meses']]},
+    {id:'l2',num:'02',cat:'hogar',title:'Heladera No Frost 360 L',loc:'Rosario, Santa Fe',base:620000,inc:5000,live:false,
+      desc:'Heladera con freezer No Frost 360 litros, eficiencia A. Usada, excelente estado.',
+      spec:[['Tipo','Heladera'],['Capacidad','360 L'],['Sistema','No Frost'],['Estado','Muy bueno']]},
+    {id:'l3',num:'03',cat:'hogar',title:'Notebook 14" Core i5 16GB',loc:'Rosario, Santa Fe',base:720000,inc:10000,live:false,
+      desc:'Notebook 14", Intel Core i5 11va gen, 16 GB RAM, SSD 512 GB. Reacondicionada con garantía.',
+      spec:[['Procesador','Core i5 11va'],['RAM','16 GB'],['Almacenamiento','SSD 512 GB'],['Estado','Reacondicionada']]}
+  ],
+  a6:[
+    {id:'l1',num:'01',cat:'inmuebles',title:'Lote 600 m² — Funes',loc:'Funes, Santa Fe',base:38000000,inc:200000,live:false,
+      desc:'Terreno de 600 m² en barrio residencial de Funes. Todos los servicios. Apto construcción.',
+      spec:[['Tipo','Terreno'],['Superficie','600 m²'],['Servicios','Completos'],['Estado','Baldío']]}
+  ]
+};
+
+/* envío / comisiones genéricos por categoría */
+function shipInfo(cat){
+  if(cat==='rodados') return {ship:'Coordinamos transporte sobre plancha a todo el país. Costo según destino, cotizado al adjudicar.',pickup:'Retiro con turno en playa de Rosario. Documentación de transferencia incluida.'};
+  if(cat==='maquinaria') return {ship:'Logística especializada con carretón. Cotización a cargo del comprador según distancia.',pickup:'Retiro en predio Ruta 9 km 178 con grúa disponible y turno coordinado.'};
+  if(cat==='rural') return {ship:'Traslado de hacienda con jaula habilitada y guía de tránsito. A coordinar.',pickup:'Carga en remate, Sociedad Rural de Casilda. Pesada oficial al momento.'};
+  if(cat==='inmuebles'||cat==='judiciales') return {ship:'No aplica envío. Escrituración y posesión según condiciones del edicto/contrato.',pickup:'Visitas con turno previo. Posesión tras integración total del precio.'};
+  return {ship:'Envío por correo o transporte a todo el país. Costo a cargo del comprador.',pickup:'Retiro sin cargo en local de Rosario, de lunes a viernes de 9 a 18 h.'};
+}
+function feeInfo(){
+  return [['Comisión del comprador','10% + IVA s/ adjudicación'],['Sellado y gastos administrativos','1,2% s/ adjudicación'],['Garantía / seña habilitante','Reembolsable si no adjudica'],['Medios de pago','Mercado Pago · transferencia · efectivo']];
+}
+
+/* ============ ESTADO / NAV ============ */
+let typeFilter='';
+let currentAuctionId='a1';
+let currentLot=null;
+
+function go(view){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  document.querySelectorAll('.nav a[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===view));
+  window.scrollTo({top:0,behavior:'instant'});
+  stopAuction();
+  if(view==='catalog') renderCatalog();
+}
+function scrollToId(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth'});}
+
+/* ============ RENDER HELPERS ============ */
+const typeLabel={online:'Online',presencial:'Presencial',mixta:'Mixta'};
+function chipFor(a){
+  if(a.status==='live') return '<span class="chip chip-live"><span class="dot"></span>En vivo</span>';
+  if(a.status==='done') return '<span class="chip chip-done">Finalizada</span>';
+  return '<span class="chip chip-soon">Próxima</span>';
+}
+function auctionCard(a){
+  return `<div class="auc-card" onclick="openAuction('${a.id}')">
+    <div class="auc-thumb" style="background:${catGrad(a.cat)}">
+      <div class="pattern"></div>
+      <span class="chip chip-type">${typeLabel[a.type]}</span>
+      ${chipFor(a)}
+      ${catGlyph(a.cat)}
+    </div>
+    <div class="auc-info">
+      <div class="auc-cat">${CATS[a.cat].name}</div>
+      <div class="auc-title">${a.title}</div>
+      <div class="auc-meta">
+        <div><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="17" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3 9h18M8 2v4M16 2v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>${a.dateLabel}</div>
+        <div><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.6"/></svg>${a.location}</div>
+      </div>
+      <div class="auc-foot">
+        <span class="auc-lots">${a.lotsCount} lotes</span>
+        <span class="go">${a.status==='done'?'Ver resultados':'Ver lotes'} →</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderHome(){
+  const order=['a1','a5','a2','a3','a4','a6'];
+  document.getElementById('homeAuctions').innerHTML=order.slice(0,3).map(id=>auctionCard(AUCTIONS[id])).join('');
+  document.getElementById('homeCats').innerHTML=Object.keys(CATS).map(k=>`
+    <div class="cat-card" onclick="go('catalog')">
+      <div class="cat-ic" style="background:${catGrad(k)}">${catGlyph(k)}</div>
+      <div class="cn">${CATS[k].name}</div>
+      <div class="cc">${CATS[k].count} lotes</div>
+    </div>`).join('');
+  // hero thumb
+  const ht=document.getElementById('heroThumb');
+  ht.style.background=catGrad('rodados');
+  ht.innerHTML=`<div class="pattern" style="position:absolute;inset:0;opacity:.16;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:18px 18px"></div><span class="lc-badge"><span class="dot"></span>En vivo</span>${catGlyph('rodados').replace('class="glyph"','class="glyph" style="width:84px;height:84px"')}`;
+}
+
+/* ============ CATALOG ============ */
+function setTypeFilter(btn,t){
+  typeFilter=t;
+  document.querySelectorAll('.fchip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCatalog();
+}
+function fillCategorySelect(){
+  const sel=document.getElementById('catCategory');
+  Object.keys(CATS).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=CATS[k].name;sel.appendChild(o);});
+}
+function renderCatalog(){
+  const q=(document.getElementById('catSearch').value||'').toLowerCase().trim();
+  const cat=document.getElementById('catCategory').value;
+  const st=document.getElementById('catStatus').value;
+  const list=Object.values(AUCTIONS).filter(a=>{
+    if(typeFilter && a.type!==typeFilter) return false;
+    if(cat && a.cat!==cat) return false;
+    if(st && a.status!==st) return false;
+    if(q){const hay=(a.title+' '+CATS[a.cat].name+' '+a.location).toLowerCase();if(!hay.includes(q))return false;}
+    return true;
+  });
+  document.getElementById('catalogGrid').innerHTML=list.map(auctionCard).join('');
+  document.getElementById('catalogEmpty').style.display=list.length?'none':'block';
+}
+
+/* ============ AUCTION DETAIL ============ */
+function openAuction(id){
+  currentAuctionId=id;
+  const a=AUCTIONS[id];
+  document.getElementById('abCrumb').textContent=a.title;
+  document.getElementById('abType').innerHTML=`<span style="width:7px;height:7px;border-radius:50%;background:${a.status==='live'?'var(--crimson-2)':'var(--gold-2)'};display:inline-block"></span> ${typeLabel[a.type]} · ${CATS[a.cat].name}`;
+  document.getElementById('abTitle').textContent=a.title;
+  document.getElementById('abMeta').innerHTML=`
+    <div class="m"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="17" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3 9h18M8 2v4M16 2v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>${a.dateLabel}</div>
+    <div class="m"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.6"/></svg>${a.location}</div>
+    <div class="m"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>${a.lotsCount} lotes</div>`;
+  const lots=LOTS[id]||[];
+  document.getElementById('abLotCount').textContent=`Mostrando ${lots.length} de ${a.lotsCount} lotes`;
+  document.getElementById('auctionLots').innerHTML=lots.map(l=>lotCard(id,l)).join('');
+  go('auction');
+}
+function lotCard(aid,l){
+  const cur=l.base; // display base as current for non-live
+  return `<div class="lot-card" onclick="openLot('${aid}','${l.id}')">
+    <div class="lot-thumb" style="background:${catGrad(l.cat)}">
+      <span class="lot-num">N° ${l.num}</span>
+      ${l.live?'<span class="lot-live"><span class="dot"></span>EN VIVO</span>':''}
+      ${catGlyph(l.cat)}
+    </div>
+    <div class="lot-info">
+      <h4>${l.title}</h4>
+      <div class="lot-loc"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" stroke="currentColor" stroke-width="1.6"/></svg>${l.loc}</div>
+      <div class="lot-bid">
+        <div class="lab">${l.live?'Puja actual':'Base'}</div>
+        <div class="val">${fmt(cur)}</div>
+        ${l.live?'<div class="lot-bidcount">Recibiendo ofertas →</div>':''}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============ FORMAT ============ */
+function fmt(n){return '$'+Math.round(n).toLocaleString('es-AR');}
+
+/* ============ LOT DETAIL + LIVE BIDDING ============ */
+let auc={timer:null,clock:0,price:0,inc:0,leaderYou:false,history:[],count:0,bidders:[],watchers:63,autoBid:false,autoMax:0,running:false};
+const RIVALS=['Postor #214','Postor #087','Campo Sur SA','M. Gauna','Postor #341','Agro Litoral','J. Benítez','Postor #129'];
+const AV_COLORS=['#475063','#6E7A4F','#365963','#4a4566','#8a6d2f','#2c3650','#B58A35','#B23A2E'];
+
+function openLot(aid,lid){
+  currentAuctionId=aid;
+  const lot=(LOTS[aid]||[]).find(x=>x.id===lid)||LOTS['a1'][0];
+  currentLot=lot;
+  const a=AUCTIONS[aid];
+  // crumbs + heading
+  document.getElementById('lotCrumbAuc').textContent=a.title;
+  document.getElementById('lotCrumb').textContent='Lote N° '+lot.num;
+  document.getElementById('lotCat').textContent=CATS[lot.cat].name+' · Lote N° '+lot.num;
+  document.getElementById('lotTitle').textContent=lot.title;
+  document.getElementById('lotLoc').textContent=lot.loc;
+  // gallery
+  const main=document.getElementById('lotMain');
+  main.style.background=catGrad(lot.cat);
+  main.innerHTML=`<div class="pattern"></div>${catGlyph(lot.cat).replace('class="glyph"','class="glyph" style="width:130px;height:130px"')}`;
+  document.getElementById('lotThumbs').innerHTML=[0,1,2,3].map(i=>`<div class="t ${i===0?'sel':''}" style="background:${catGrad(lot.cat)}" onclick="selThumb(this)">${catGlyph(lot.cat)}</div>`).join('');
+  // tabs content
+  document.getElementById('tab-desc').innerHTML=`<p>${lot.desc}</p>`;
+  document.getElementById('specGrid').innerHTML=lot.spec.map(([k,v])=>`<div class="spec-row"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
+  const sh=shipInfo(lot.cat);
+  document.getElementById('shipText').textContent=sh.ship;
+  document.getElementById('pickupText').textContent=sh.pickup;
+  document.getElementById('feeBody').innerHTML=feeInfo().map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+  // reset tabs
+  document.querySelectorAll('.lot-tabs button').forEach((b,i)=>b.classList.toggle('active',i===0));
+  document.querySelectorAll('[data-pane]').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-desc').classList.add('active');
+
+  go('lot');
+  startAuction(lot);
+}
+function selThumb(el){document.querySelectorAll('#lotThumbs .t').forEach(t=>t.classList.remove('sel'));el.classList.add('sel');}
+function switchTab(btn,id){
+  document.querySelectorAll('.lot-tabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('[data-pane]').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startAuction(lot){
+  stopAuction();
+  auc={timer:null,clock:480,price:lot.base,inc:lot.inc,leaderYou:false,history:[],count:0,watchers:60+Math.floor(Math.random()*30),autoBid:false,autoMax:0,running:true,nextRival:rand(6,12)};
+  // seed a couple of opening bids
+  seedBid(lot.base);
+  auc.price=lot.base+lot.inc;
+  seedBid(auc.price);
+  auc.price=lot.base+lot.inc*2;
+  seedBid(auc.price);
+  renderBid();
+  auc.timer=setInterval(tick,1000);
+}
+function stopAuction(){if(auc.timer){clearInterval(auc.timer);auc.timer=null;}auc.running=false;}
+function rand(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+
+function seedBid(amount){
+  const name=RIVALS[rand(0,RIVALS.length-1)];
+  auc.count++;
+  auc.history.unshift({name,you:false,amt:amount,t:auc.count});
+}
+function pushBid(name,you,amount){
+  auc.count++;
+  auc.history.unshift({name,you,amt:amount,t:auc.count});
+  if(auc.history.length>40)auc.history.pop();
+}
+
+function tick(){
+  if(!auc.running)return;
+  auc.clock--;
+  // watcher jitter
+  if(Math.random()<0.25)auc.watchers+=rand(-1,2);
+  // rival auto bids
+  auc.nextRival--;
+  if(auc.nextRival<=0 && auc.clock>3){
+    rivalBid();
+    auc.nextRival=rand(7,16);
+  }
+  // your auto-bid
+  if(auc.autoBid && !auc.leaderYou && auc.price+auc.inc<=auc.autoMax && auc.clock>2){
+    doYourBid(1,true);
+  }
+  if(auc.clock<=0){
+    auc.clock=0;auc.running=false;clearInterval(auc.timer);auc.timer=null;
+    endAuction();
+  }
+  renderClock();
+}
+function rivalBid(){
+  // rival only bids if not currently you-leading by their will ~ sometimes outbids you
+  const name=RIVALS[rand(0,RIVALS.length-1)];
+  auc.price+=auc.inc;
+  const wasYou=auc.leaderYou;
+  auc.leaderYou=false;
+  pushBid(name,false,auc.price);
+  antiSnipe();
+  renderBid();
+  flash(wasYou?'¡Te superaron! Volvé a pujar.':'',wasYou?'out':'');
+}
+function placeBid(tramos){doYourBid(tramos||1,false);}
+function doYourBid(tramos,silent){
+  if(!auc.running){flash('El remate de este lote ya cerró.','out');return;}
+  auc.price+=auc.inc*tramos;
+  auc.leaderYou=true;
+  pushBid('Vos',true,auc.price);
+  antiSnipe();
+  renderBid();
+  if(!silent)flash('✓ Sos el mejor postor',(  'win'));
+}
+function antiSnipe(){ if(auc.clock<=30){auc.clock=30;flashExtend();} }
+function flashExtend(){const el=document.getElementById('lotTimer');el.style.color='var(--gold)';setTimeout(()=>el.style.color='',600);}
+function setAutoBid(){
+  if(!auc.running){flash('El remate ya cerró.','out');return;}
+  const suggested=auc.price+auc.inc*8;
+  const v=prompt('Puja automática — ingresá tu monto máximo (ARS).\nEl sistema pujará por vos por tramos de '+fmt(auc.inc)+' hasta ese tope.',suggested);
+  if(v===null)return;
+  const max=parseInt((v+'').replace(/\D/g,''),10);
+  if(!max||max<=auc.price){flash('El máximo debe superar la puja actual.','out');return;}
+  auc.autoBid=true;auc.autoMax=max;
+  flash('🤖 Puja automática activa hasta '+fmt(max),'win');
+  if(!auc.leaderYou)doYourBid(1,true);
+}
+function endAuction(){
+  const won=auc.leaderYou;
+  document.getElementById('lotTimer').textContent='CERRADO';
+  document.getElementById('lotTimer').style.color=won?'var(--olive)':'var(--crimson)';
+  document.querySelector('.bp-live').innerHTML=won?'<span style="color:#8ca35f">● Adjudicado</span>':'<span style="color:#c9483a">● Finalizado</span>';
+  document.getElementById('bidBtn').disabled=true;
+  document.getElementById('bidBtn').style.opacity=.5;
+  flash(won?'🎉 ¡Ganaste el lote! Pasá a integrar el pago.':'Lote adjudicado a otro postor.',won?'win':'out');
+}
+function flash(msg,cls){
+  const el=document.getElementById('bidFlash');
+  el.textContent=msg;el.className='bp-flash '+(cls||'');
+}
+function renderClock(){
+  const m=String(Math.floor(auc.clock/60)).padStart(2,'0');
+  const s=String(auc.clock%60).padStart(2,'0');
+  document.getElementById('lotTimer').textContent=m+':'+s;
+  document.getElementById('watchers').textContent=Math.max(8,auc.watchers);
+}
+function renderBid(){
+  document.getElementById('lotPrice').textContent=fmt(auc.price);
+  const next=auc.price+auc.inc;
+  document.getElementById('lotNext').textContent=fmt(next);
+  document.getElementById('bidBtnAmt').textContent=fmt(next);
+  document.getElementById('lotLeader').innerHTML=auc.leaderYou
+    ? '<span class="you">★ Sos el mejor postor</span>'
+    : '<span class="other">Mejor oferta: '+(auc.history[0]?auc.history[0].name:'—')+'</span>';
+  document.getElementById('bidCount').textContent=auc.count+' ofertas';
+  document.getElementById('bidHistory').innerHTML=auc.history.slice(0,18).map((b,i)=>{
+    const initials=b.you?'VS':(b.name.match(/[A-Z]/g)||['P']).slice(0,2).join('');
+    const col=b.you?'#6E7A4F':AV_COLORS[(b.t)%AV_COLORS.length];
+    return `<div class="bh-item">
+      <div class="bh-who">
+        <div class="bh-av" style="background:${col}">${initials}</div>
+        <div>
+          <div class="bh-name ${b.you?'you':''}">${b.name}</div>
+          <div class="bh-time">${i===0?'recién':'hace '+(i)+' puja'+(i>1?'s':'')}</div>
+        </div>
+      </div>
+      <div class="bh-amt">${fmt(b.amt)}</div>
+    </div>`;
+  }).join('');
+  renderClock();
+}
+
+/* ============ REGISTRO ============ */
+function fakeRegister(){
+  if(!document.getElementById('terms').checked){alert('Marcá la conformidad de términos y garantía para continuar (demo).');return;}
+  document.getElementById('regMsg').classList.add('show');
+  document.getElementById('regMsg').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+/* ============ PANEL ============ */
+function renderPanel(){
+  const rows=[
+    ['a1','En vivo','24','Hoy 19:00','live','142'],
+    ['a5','En vivo','52','Hoy 18:30','live','318'],
+    ['a2','Mixta','18','5 feb 11:00','soon','—'],
+    ['a3','Online','1','12 feb 10:00','soon','—'],
+    ['a4','Presencial','46','20 feb 09:30','soon','—'],
+    ['a6','Mixta','12','Finalizada','done','206']
+  ];
+  const stClass={live:'st-live',soon:'st-soon',done:'st-done'};
+  const stTxt={live:'En vivo',soon:'Programada',done:'Finalizada'};
+  document.getElementById('panelRows').innerHTML=rows.map(r=>{
+    const a=AUCTIONS[r[0]];
+    return `<tr>
+      <td style="font-weight:600;color:var(--ink)">${a.title}</td>
+      <td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td>
+      <td><span class="st-pill ${stClass[r[4]]}">${stTxt[r[4]]}</span></td>
+      <td style="font-family:'Space Mono',monospace;font-weight:700">${r[5]}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ============ INIT ============ */
+fillCategorySelect();
+renderHome();
+renderCatalog();
+renderPanel();
+// live hero ticker
+let heroP=18450000,heroT=462;
+setInterval(()=>{
+  if(document.getElementById('view-home').classList.contains('active')){
+    if(Math.random()<0.5){heroP+=50000;document.getElementById('heroPrice').textContent=fmt(heroP);}
+    heroT=Math.max(0,heroT-2);
+    document.getElementById('heroTimer').textContent=String(Math.floor(heroT/60)).padStart(2,'0')+':'+String(heroT%60).padStart(2,'0');
+  }
+},2000);
+</script>
+</body>
+</html>

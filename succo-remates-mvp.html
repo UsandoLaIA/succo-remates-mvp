@@ -1158,7 +1158,7 @@ function flashExtend(){const el=document.getElementById('lotTimer');el.style.col
 function setAutoBid(){
   if(!auc.running){flash('El remate ya cerró.','out');return;}
   const suggested=auc.price+auc.inc*8;
-  const v=prompt('Puja automática — ingresá tu monto máximo (ARS).\\nEl sistema pujará por vos por tramos de '+fmt(auc.inc)+' hasta ese tope.',suggested);
+  const v=prompt('Puja automática — ingresá tu monto máximo (ARS).\nEl sistema pujará por vos por tramos de '+fmt(auc.inc)+' hasta ese tope.',suggested);
   if(v===null)return;
   const max=parseInt((v+'').replace(/\D/g,''),10);
   if(!max||max<=auc.price){flash('El máximo debe superar la puja actual.','out');return;}
